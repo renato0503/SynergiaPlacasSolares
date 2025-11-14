@@ -45,7 +45,7 @@
     <div id="root"></div>
 
     <script type="text/babel" data-presets="react">
-        const { useState, useMemo, useCallback } = React;
+        const { useState, useMemo } = React;
 
         // UTILITIES
         const formatBRL = (value) => {
@@ -85,7 +85,7 @@
             document.body.removeChild(link);
         };
         
-        // ICONS (re-used from previous app)
+        // ICONS
         const PlusIcon = () => <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clipRule="evenodd" /></svg>;
         const TrashIcon = () => <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm4 0a1 1 0 012 0v6a1 1 0 11-2 0V8z" clipRule="evenodd" /></svg>;
         const DownloadIcon = () => <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clipRule="evenodd" /></svg>;
@@ -116,12 +116,12 @@
         
         const initialCosts = {
             diretos: {
-                instalacao: 300, // por kWp
-                logistica: 500, // por proposta
+                instalacao: 300,
+                logistica: 500,
             },
             indiretos: {
-                projetoHomologacao: 1500, // por proposta
-                manutencaoPercentualAnual: 0.005, // sobre o CAPEX
+                projetoHomologacao: 1500,
+                manutencaoPercentualAnual: 0.005,
             },
             fixosMensais: [
                 { id: 1, centroCusto: 'Administrativo', valor: 15000 },
@@ -152,7 +152,18 @@
             };
 
             if (editing) {
-                return ( <input type={type} step="any" value={currentValue} onChange={(e) => setCurrentValue(e.target.value)} onBlur={handleSave} onKeyDown={(e) => e.key === 'Enter' && handleSave()} className="w-full p-1 border rounded bg-green-50" autoFocus /> );
+                return (
+                    <input
+                        type={type}
+                        step="any"
+                        value={currentValue}
+                        onChange={(e) => setCurrentValue(e.target.value)}
+                        onBlur={handleSave}
+                        onKeyDown={(e) => e.key === 'Enter' && handleSave()}
+                        className="w-full p-1 border rounded bg-green-50"
+                        autoFocus
+                    />
+                );
             }
             
             const displayValue = type === 'number' 
@@ -161,11 +172,21 @@
                 : formatNumber(value)
                 : value;
             
-            return ( <div onClick={() => setEditing(true)} className="cursor-pointer p-1 rounded hover:bg-green-100 min-h-[2.5rem] flex items-center">{displayValue}</div> );
+            return (
+                <div
+                    onClick={() => setEditing(true)}
+                    className="cursor-pointer p-1 rounded hover:bg-green-100 min-h-[2.5rem] flex items-center"
+                >
+                    {displayValue}
+                </div>
+            );
         };
 
         const Button = ({ onClick, children, className = "bg-green-600 hover:bg-green-700" }) => (
-            <button onClick={onClick} className={`flex items-center space-x-2 px-4 py-2 text-white font-semibold rounded-lg shadow-md transition-colors duration-200 ${className}`}>
+            <button
+                onClick={onClick}
+                className={`flex items-center space-x-2 px-4 py-2 text-white font-semibold rounded-lg shadow-md transition-colors duration-200 ${className}`}
+            >
                 {children}
             </button>
         );
@@ -193,14 +214,31 @@
                     <Card title="Cadastro de Kits Fotovoltaicos" actions={<Button onClick={() => handleAdd('kits')}><PlusIcon /> Adicionar Kit</Button>}>
                         <div className="overflow-x-auto">
                             <table className="min-w-full bg-white">
-                                <thead className="bg-green-100"><tr>{['Nome', 'Potência (kWp)', 'Módulos', 'Eficiência', 'Vida Útil', 'Custo Direto (BRL)', 'Ações'].map(h => <th key={h} className="py-2 px-4 text-left text-sm font-semibold text-gray-600">{h}</th>)}</tr></thead>
+                                <thead className="bg-green-100">
+                                    <tr>
+                                        {['Nome', 'Potência (kWp)', 'Módulos', 'Eficiência', 'Vida Útil', 'Custo Direto (BRL)', 'Ações'].map(h => (
+                                            <th key={h} className="py-2 px-4 text-left text-sm font-semibold text-gray-600">{h}</th>
+                                        ))}
+                                    </tr>
+                                </thead>
                                 <tbody>
                                     {data.kits.map(kit => (
                                         <tr key={kit.id} className="border-b">
                                             {[ 'nome', 'potenciaKWp', 'modulos', 'eficiencia', 'vidaUtil', 'custoDireto' ].map(field => (
-                                                <td key={field} className="py-2 px-4"><EditableCell value={kit[field]} onSave={(f, v) => handleUpdate('kits', kit.id, f, v)} type={typeof kit[field] === 'number' ? 'number' : 'text'} field={field}/></td>
+                                                <td key={field} className="py-2 px-4">
+                                                    <EditableCell
+                                                        value={kit[field]}
+                                                        onSave={(f, v) => handleUpdate('kits', kit.id, f, v)}
+                                                        type={typeof kit[field] === 'number' ? 'number' : 'text'}
+                                                        field={field}
+                                                    />
+                                                </td>
                                             ))}
-                                            <td className="py-2 px-4"><Button onClick={() => handleDelete('kits', kit.id)} className="bg-red-500 hover:bg-red-600 p-2"><TrashIcon /></Button></td>
+                                            <td className="py-2 px-4">
+                                                <Button onClick={() => handleDelete('kits', kit.id)} className="bg-red-500 hover:bg-red-600 p-2">
+                                                    <TrashIcon />
+                                                </Button>
+                                            </td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -210,16 +248,50 @@
                     <Card title="Cadastro de Propostas" actions={<Button onClick={() => handleAdd('proposals')}><PlusIcon /> Adicionar Proposta</Button>}>
                         <div className="overflow-x-auto">
                            <table className="min-w-full bg-white">
-                                <thead className="bg-green-100"><tr>{['Nome Cliente', 'Consumo Mensal (kWh)', 'Tarifa (R$/kWh)', 'Irradiância Média', 'Kit Selecionado', 'Qtd. Kits', 'Ações'].map(h => <th key={h} className="py-2 px-4 text-left text-sm font-semibold text-gray-600">{h}</th>)}</tr></thead>
+                                <thead className="bg-green-100">
+                                    <tr>
+                                        {['Nome Cliente', 'Consumo Mensal (kWh)', 'Tarifa (R$/kWh)', 'Irradiância Média', 'Kit Selecionado', 'Qtd. Kits', 'Ações'].map(h => (
+                                            <th key={h} className="py-2 px-4 text-left text-sm font-semibold text-gray-600">{h}</th>
+                                        ))}
+                                    </tr>
+                                </thead>
                                 <tbody>
                                     {data.proposals.map(p => (
                                         <tr key={p.id} className="border-b">
                                             {[ 'nome', 'consumoMensalKWh', 'tarifaEnergia', 'irradiacao' ].map(field => (
-                                                <td key={field} className="py-2 px-4"><EditableCell value={p[field]} onSave={(f, v) => handleUpdate('proposals', p.id, f, v)} type={typeof p[field] === 'number' ? 'number' : 'text'} field={field}/></td>
+                                                <td key={field} className="py-2 px-4">
+                                                    <EditableCell
+                                                        value={p[field]}
+                                                        onSave={(f, v) => handleUpdate('proposals', p.id, f, v)}
+                                                        type={typeof p[field] === 'number' ? 'number' : 'text'}
+                                                        field={field}
+                                                    />
+                                                </td>
                                             ))}
-                                            <td className="py-2 px-4"><select value={p.kitId} onChange={(e) => handleUpdate('proposals', p.id, 'kitId', parseInt(e.target.value))} className="w-full p-2 border rounded">{data.kits.map(k => <option key={k.id} value={k.id}>{k.nome}</option>)}</select></td>
-                                            <td className="py-2 px-4"><EditableCell value={p.quantidadeKits} onSave={(f, v) => handleUpdate('proposals', p.id, f, v)} type="number" field="quantidadeKits"/></td>
-                                            <td className="py-2 px-4"><Button onClick={() => handleDelete('proposals', p.id)} className="bg-red-500 hover:bg-red-600 p-2"><TrashIcon /></Button></td>
+                                            <td className="py-2 px-4">
+                                                <select
+                                                    value={p.kitId}
+                                                    onChange={(e) => handleUpdate('proposals', p.id, 'kitId', parseInt(e.target.value))}
+                                                    className="w-full p-2 border rounded"
+                                                >
+                                                    {data.kits.map(k => (
+                                                        <option key={k.id} value={k.id}>{k.nome}</option>
+                                                    ))}
+                                                </select>
+                                            </td>
+                                            <td className="py-2 px-4">
+                                                <EditableCell
+                                                    value={p.quantidadeKits}
+                                                    onSave={(f, v) => handleUpdate('proposals', p.id, f, v)}
+                                                    type="number"
+                                                    field="quantidadeKits"
+                                                />
+                                            </td>
+                                            <td className="py-2 px-4">
+                                                <Button onClick={() => handleDelete('proposals', p.id)} className="bg-red-500 hover:bg-red-600 p-2">
+                                                    <TrashIcon />
+                                                </Button>
+                                            </td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -234,8 +306,14 @@
             const [selectedKitId, setSelectedKitId] = useState(data.kits[0]?.id || null);
 
             const items = useMemo(() => data.technicalSheet[selectedKitId] || [], [data.technicalSheet, selectedKitId]);
-            const kitCustoCalculado = useMemo(() => items.reduce((sum, item) => sum + (item.quantidade * item.custoUnitario), 0), [items]);
-            const kitSelecionado = useMemo(() => data.kits.find(k => k.id === selectedKitId), [data.kits, selectedKitId]);
+            const kitCustoCalculado = useMemo(
+                () => items.reduce((sum, item) => sum + (item.quantidade * item.custoUnitario), 0),
+                [items]
+            );
+            const kitSelecionado = useMemo(
+                () => data.kits.find(k => k.id === selectedKitId),
+                [data.kits, selectedKitId]
+            );
 
             const handleUpdateItem = (itemId, field, value) => {
                 setData(prev => {
@@ -263,48 +341,90 @@
                     <div className="mb-4 flex justify-between items-end">
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-1">Selecione o Kit:</label>
-                            <select onChange={(e) => setSelectedKitId(parseInt(e.target.value))} value={selectedKitId} className="w-full max-w-xs p-2 border rounded">
-                                {data.kits.map(k => <option key={k.id} value={k.id}>{k.nome}</option>)}
+                            <select
+                                onChange={(e) => setSelectedKitId(parseInt(e.target.value))}
+                                value={selectedKitId}
+                                className="w-full max-w-xs p-2 border rounded"
+                            >
+                                {data.kits.map(k => (
+                                    <option key={k.id} value={k.id}>{k.nome}</option>
+                                ))}
                             </select>
                         </div>
                         <div className="text-right">
-                            <p className="text-gray-600">Custo Direto (Cadastro): <span className="font-bold">{formatBRL(kitSelecionado?.custoDireto)}</span></p>
-                            <p className="text-gray-600">Custo Direto (Calculado): <span className="font-bold text-green-700">{formatBRL(kitCustoCalculado)}</span></p>
+                            <p className="text-gray-600">
+                                Custo Direto (Cadastro):
+                                <span className="font-bold"> {formatBRL(kitSelecionado?.custoDireto)}</span>
+                            </p>
+                            <p className="text-gray-600">
+                                Custo Direto (Calculado):
+                                <span className="font-bold text-green-700"> {formatBRL(kitCustoCalculado)}</span>
+                            </p>
                         </div>
                     </div>
                     {selectedKitId && (
                         <>
                             <div className="overflow-x-auto">
                                 <table className="min-w-full bg-white">
-                                    <thead className="bg-green-100"><tr>{['Componente', 'Quantidade', 'Custo Unitário', 'Moeda', 'Fornecedor', 'Ações'].map(h => <th key={h} className="py-2 px-4 text-left text-sm font-semibold text-gray-600">{h}</th>)}</tr></thead>
+                                    <thead className="bg-green-100">
+                                        <tr>
+                                            {['Componente', 'Quantidade', 'Custo Unitário', 'Moeda', 'Fornecedor', 'Ações'].map(h => (
+                                                <th key={h} className="py-2 px-4 text-left text-sm font-semibold text-gray-600">{h}</th>
+                                            ))}
+                                        </tr>
+                                    </thead>
                                     <tbody>
                                         {items.map(item => (
                                             <tr key={item.id} className="border-b">
                                                 {Object.keys(item).filter(k => k !== 'id').map(field => (
-                                                    <td key={field} className="py-2 px-4"><EditableCell value={item[field]} onSave={(f, v) => handleUpdateItem(item.id, f, v)} type={typeof item[field] === 'number' ? 'number' : 'text'} field={field}/></td>
+                                                    <td key={field} className="py-2 px-4">
+                                                        <EditableCell
+                                                            value={item[field]}
+                                                            onSave={(f, v) => handleUpdateItem(item.id, f, v)}
+                                                            type={typeof item[field] === 'number' ? 'number' : 'text'}
+                                                            field={field}
+                                                        />
+                                                    </td>
                                                 ))}
-                                                <td className="py-2 px-4"><Button onClick={() => handleDeleteItem(item.id)} className="bg-red-500 hover:bg-red-600 p-2"><TrashIcon /></Button></td>
+                                                <td className="py-2 px-4">
+                                                    <Button onClick={() => handleDeleteItem(item.id)} className="bg-red-500 hover:bg-red-600 p-2">
+                                                        <TrashIcon />
+                                                    </Button>
+                                                </td>
                                             </tr>
                                         ))}
                                     </tbody>
                                 </table>
                             </div>
-                            <div className="mt-4"><Button onClick={handleAddItem}><PlusIcon /> Adicionar Item</Button></div>
+                            <div className="mt-4">
+                                <Button onClick={handleAddItem}><PlusIcon /> Adicionar Item</Button>
+                            </div>
                         </>
                     )}
                 </Card>
             );
         };
         
-        // ... Other tabs will go here
         const CustosTab = ({ data, setData }) => {
             const { costs } = data;
 
             const handleUpdate = (type, field, value, id) => {
                 if (type === 'fixosMensais') {
-                    setData(prev => ({...prev, costs: {...prev.costs, fixosMensais: prev.costs.fixosMensais.map(c => c.id === id ? {...c, [field]: value} : c) }}));
+                    setData(prev => ({
+                        ...prev,
+                        costs: {
+                            ...prev.costs,
+                            fixosMensais: prev.costs.fixosMensais.map(c => c.id === id ? { ...c, [field]: value } : c)
+                        }
+                    }));
                 } else {
-                     setData(prev => ({...prev, costs: {...prev.costs, [type]: {...prev.costs[type], [field]: value }} }));
+                    setData(prev => ({
+                        ...prev,
+                        costs: {
+                            ...prev.costs,
+                            [type]: { ...prev.costs[type], [field]: value }
+                        }
+                    }));
                 }
             };
 
@@ -314,30 +434,68 @@
                         <div className="space-y-4">
                            <div>
                                 <label className="block text-sm font-medium text-gray-700">Custo de Instalação (BRL por kWp)</label>
-                                <EditableCell value={costs.diretos.instalacao} onSave={(f,v) => handleUpdate('diretos', f, v)} field="instalacao" type="number" />
+                                <EditableCell
+                                    value={costs.diretos.instalacao}
+                                    onSave={(f,v) => handleUpdate('diretos', f, v)}
+                                    field="instalacao"
+                                    type="number"
+                                />
                            </div>
                            <div>
                                 <label className="block text-sm font-medium text-gray-700">Custo de Logística (BRL por proposta)</label>
-                                <EditableCell value={costs.diretos.logistica} onSave={(f,v) => handleUpdate('diretos', f, v)} field="logistica" type="number" />
+                                <EditableCell
+                                    value={costs.diretos.logistica}
+                                    onSave={(f,v) => handleUpdate('diretos', f, v)}
+                                    field="logistica"
+                                    type="number"
+                                />
                            </div>
                            <div>
                                 <label className="block text-sm font-medium text-gray-700">Projeto e Homologação (BRL por proposta)</label>
-                                <EditableCell value={costs.indiretos.projetoHomologacao} onSave={(f,v) => handleUpdate('indiretos', f, v)} field="projetoHomologacao" type="number" />
+                                <EditableCell
+                                    value={costs.indiretos.projetoHomologacao}
+                                    onSave={(f,v) => handleUpdate('indiretos', f, v)}
+                                    field="projetoHomologacao"
+                                    type="number"
+                                />
                            </div>
                            <div>
                                 <label className="block text-sm font-medium text-gray-700">Manutenção Anual (% sobre CAPEX)</label>
-                                <EditableCell value={costs.indiretos.manutencaoPercentualAnual} onSave={(f,v) => handleUpdate('indiretos', f, v)} field="manutencaoPercentualAnual" type="number" />
+                                <EditableCell
+                                    value={costs.indiretos.manutencaoPercentualAnual}
+                                    onSave={(f,v) => handleUpdate('indiretos', f, v)}
+                                    field="manutencaoPercentualAnual"
+                                    type="number"
+                                />
                            </div>
                         </div>
                     </Card>
                      <Card title="Custos Fixos Mensais">
                         <table className="min-w-full">
-                            <thead className="bg-green-100"><tr><th className="py-2 px-4 text-left">Centro de Custo</th><th className="py-2 px-4 text-left">Valor Mensal (BRL)</th></tr></thead>
+                            <thead className="bg-green-100">
+                                <tr>
+                                    <th className="py-2 px-4 text-left">Centro de Custo</th>
+                                    <th className="py-2 px-4 text-left">Valor Mensal (BRL)</th>
+                                </tr>
+                            </thead>
                             <tbody>
                                 {costs.fixosMensais.map(c => (
                                     <tr key={c.id} className="border-b">
-                                        <td className="py-2 px-4"><EditableCell value={c.centroCusto} onSave={(f,v) => handleUpdate('fixosMensais', f, v, c.id)} field="centroCusto" /></td>
-                                        <td className="py-2 px-4"><EditableCell value={c.valor} onSave={(f,v) => handleUpdate('fixosMensais', f, v, c.id)} field="valor" type="number" /></td>
+                                        <td className="py-2 px-4">
+                                            <EditableCell
+                                                value={c.centroCusto}
+                                                onSave={(f,v) => handleUpdate('fixosMensais', f, v, c.id)}
+                                                field="centroCusto"
+                                            />
+                                        </td>
+                                        <td className="py-2 px-4">
+                                            <EditableCell
+                                                value={c.valor}
+                                                onSave={(f,v) => handleUpdate('fixosMensais', f, v, c.id)}
+                                                field="valor"
+                                                type="number"
+                                            />
+                                        </td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -353,7 +511,13 @@
                  <Card title="Simulação Preditiva e Análise de Viabilidade por Proposta">
                     <div className="overflow-x-auto">
                         <table className="min-w-full bg-white">
-                            <thead className="bg-green-100"><tr>{['Proposta', 'Geração Anual (kWh)', 'Economia Anual (BRL)', 'LCOE (R$/kWh)', 'Payback (Anos)', 'ROI Anual', 'TIR Anual'].map(h => <th key={h} className="py-2 px-4 text-left text-sm font-semibold text-gray-600">{h}</th>)}</tr></thead>
+                            <thead className="bg-green-100">
+                                <tr>
+                                    {['Proposta', 'Geração Anual (kWh)', 'Economia Anual (BRL)', 'LCOE (R$/kWh)', 'Payback (Anos)', 'ROI Anual', 'TIR Anual'].map(h => (
+                                        <th key={h} className="py-2 px-4 text-left text-sm font-semibold text-gray-600">{h}</th>
+                                    ))}
+                                </tr>
+                            </thead>
                             <tbody>
                                 {simulationData.map(s => (
                                     <tr key={s.id} className="border-b">
@@ -374,34 +538,60 @@
         };
         
         const DreTab = ({ calculations }) => {
-            const { dre, horizontalAnalysis, verticalAnalysis } = calculations;
+            const { dreAntes, dreDepois } = calculations;
+
+            const linhas = [
+                { chave: 'receita', label: 'Receita' },
+                { chave: 'cpv', label: '(-) Custo dos Produtos Vendidos' },
+                { chave: 'despesaFixa', label: '(-) Despesas Fixas' },
+                { chave: 'despesaVariavel', label: '(-) Despesas Variáveis' },
+                { chave: 'CustoFixo', label: '(-) CustoFixo' },
+                { chave: 'imposto', label: '(-) Impostos' },
+                { chave: 'lucroLiquido', label: 'Lucro Líquido' },
+            ];
+
+            const calcVariacao = (antes, depois) => {
+                if (!antes || antes === 0) return 0;
+                return (depois - antes) / antes;
+            };
+
             return (
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                     <div className="lg:col-span-2">
-                        <Card title="DRE Projetado (12 anos)">
+                        <Card title="DRE Antes e Depois da Consultoria">
                             <div className="overflow-x-auto">
-                                <table className="min-w-full bg-white text-xs">
+                                <table className="min-w-full bg-white text-sm">
                                     <thead className="bg-green-100">
                                         <tr>
                                             <th className="py-2 px-3 text-left">Descrição</th>
-                                            {dre.map(yearData => <th key={yearData.ano} className="py-2 px-3 text-right">Ano {yearData.ano}</th>)}
+                                            <th className="py-2 px-3 text-right">Antes da Consultoria</th>
+                                            <th className="py-2 px-3 text-right">Depois da Consultoria</th>
+                                            <th className="py-2 px-3 text-right">Variação (%)</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {Object.keys(dre[0] || {}).filter(k => k !== 'ano').map(key => (
-                                            <tr key={key} className="border-b">
-                                                <td className={`py-2 px-3 font-medium ${key === 'lucroLiquido' && 'font-bold'}`}>{key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}</td>
-                                                {dre.map(yearData => <td key={yearData.ano} className={`py-2 px-3 text-right ${yearData[key] < 0 ? 'text-red-600' : ''} ${key === 'lucroLiquido' && 'font-bold'}`}>{formatBRL(yearData[key])}</td>)}
+                                        {linhas.map(linha => (
+                                            <tr key={linha.chave} className="border-b">
+                                                <td className={`py-2 px-3 ${linha.chave === 'lucroLiquido' ? 'font-bold' : 'font-medium'}`}>
+                                                    {linha.label}
+                                                </td>
+                                                <td className={`py-2 px-3 text-right ${dreAntes[linha.chave] < 0 ? 'text-red-600' : ''}`}>
+                                                    {formatBRL(dreAntes[linha.chave])}
+                                                </td>
+                                                <td className={`py-2 px-3 text-right ${dreDepois[linha.chave] < 0 ? 'text-red-600' : ''} ${linha.chave === 'lucroLiquido' ? 'font-bold' : ''}`}>
+                                                    {formatBRL(dreDepois[linha.chave])}
+                                                </td>
+                                                <td className="py-2 px-3 text-right">
+                                                    {linha.chave === 'receita'
+                                                        ? formatPercent(0)
+                                                        : formatPercent(calcVariacao(dreAntes[linha.chave], dreDepois[linha.chave]))}
+                                                </td>
                                             </tr>
                                         ))}
                                     </tbody>
                                 </table>
                             </div>
                         </Card>
-                    </div>
-                    <div>
-                        <Card title="Análise Horizontal"><table className="min-w-full bg-white text-sm"><thead className="bg-green-100"><tr><th className="py-2 px-4 text-left">Indicador</th>{horizontalAnalysis.map(h => <th key={h.ano} className="py-2 px-4 text-right">A{h.ano}xA{h.ano-1}</th>)}</tr></thead><tbody>{Object.keys(horizontalAnalysis[0] || {}).filter(k => k !== 'ano').map(key => (<tr key={key} className="border-b"><td className="py-2 px-4 font-medium">{key.charAt(0).toUpperCase() + key.slice(1)}</td>{horizontalAnalysis.map(h => <td key={h.ano} className="py-2 px-4 text-right">{formatPercent(h[key])}</td>)}</tr>))}</tbody></table></Card>
-                        <Card title="Análise Vertical"><table className="min-w-full bg-white text-sm"><thead className="bg-green-100"><tr><th className="py-2 px-4 text-left">Indicador</th>{verticalAnalysis.map(v => <th key={v.ano} className="py-2 px-4 text-right">Ano {v.ano}</th>)}</tr></thead><tbody>{Object.keys(verticalAnalysis[0] || {}).filter(k => k !== 'ano').map(key => (<tr key={key} className="border-b"><td className="py-2 px-4 font-medium">{key.replace('Percent', ' (%)')}</td>{verticalAnalysis.map(v => <td key={v.ano} className="py-2 px-4 text-right">{formatPercent(v[key])}</td>)}</tr>))}</tbody></table></Card>
                     </div>
                 </div>
             );
@@ -410,7 +600,10 @@
         const RelatoriosTab = ({ calculations }) => {
             const { simulationData } = calculations;
             const [selectedProposalId, setSelectedProposalId] = useState(simulationData[0]?.id || null);
-            const proposalData = useMemo(() => simulationData.find(p => p.id === selectedProposalId), [simulationData, selectedProposalId]);
+            const proposalData = useMemo(
+                () => simulationData.find(p => p.id === selectedProposalId),
+                [simulationData, selectedProposalId]
+            );
 
             const handlePrint = () => {
                 window.print();
@@ -420,8 +613,14 @@
                 <Card title="Relatório da Proposta para Cliente" actions={<Button onClick={handlePrint}><PrintIcon/> Imprimir Proposta</Button>}>
                     <div className="mb-4 no-print">
                         <label className="block text-sm font-medium text-gray-700 mb-1">Selecione a Proposta:</label>
-                        <select onChange={(e) => setSelectedProposalId(parseInt(e.target.value))} value={selectedProposalId} className="w-full max-w-xs p-2 border rounded">
-                            {simulationData.map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}
+                        <select
+                            onChange={(e) => setSelectedProposalId(parseInt(e.target.value))}
+                            value={selectedProposalId}
+                            className="w-full max-w-xs p-2 border rounded"
+                        >
+                            {simulationData.map(p => (
+                                <option key={p.id} value={p.id}>{p.nome}</option>
+                            ))}
                         </select>
                     </div>
 
@@ -447,7 +646,11 @@
                                 </div>
                             </div>
                             <div className="mt-8 pt-4 border-t text-xs text-gray-500">
-                                <p><strong>Nota:</strong> Os valores apresentados são estimativas baseadas nos dados fornecidos e podem variar. A geração de energia depende de condições climáticas, manutenção e outros fatores. Esta proposta tem validade de 15 dias.</p>
+                                <p>
+                                    <strong>Nota:</strong> Os valores apresentados são estimativas baseadas nos dados fornecidos e podem variar.
+                                    A geração de energia depende de condições climáticas, manutenção e outros fatores.
+                                    Esta proposta tem validade de 15 dias.
+                                </p>
                             </div>
                         </div>
                     )}
@@ -471,7 +674,7 @@
                     if (!kit) return null;
                     
                     const potenciaTotal = kit.potenciaKWp * p.quantidadeKits;
-                    const geracaoAnual = potenciaTotal * p.irradiacao * 365 * 0.85; // 0.85 = performance ratio simplificado
+                    const geracaoAnual = potenciaTotal * p.irradiacao * 365 * 0.85;
                     const economiaAnual = geracaoAnual * p.tarifaEnergia;
                     
                     const capex = (kit.custoDireto * p.quantidadeKits) 
@@ -488,8 +691,6 @@
                     const paybackAnos = fluxoCaixaAnual > 0 ? capex / fluxoCaixaAnual : Infinity;
                     const roiAnual = capex > 0 ? fluxoCaixaAnual / capex : 0;
                     
-                    // Simplified TIR/IRR calculation using Newton-Raphson or similar would be complex without libraries.
-                    // Let's implement a simple iterative search.
                     let tirAnual = 0;
                     try {
                         let rate = 0.1;
@@ -504,58 +705,39 @@
                                 tirAnual = rate;
                                 break;
                             }
-                            // Simplified derivative for adjustment, not perfect but works for simple cases
                             let derivative = 0;
-                             for (let j=1; j <= kit.vidaUtil; j++) {
+                            for (let j=1; j <= kit.vidaUtil; j++) {
                                 derivative -= j * fluxoCaixaAnual / Math.pow(1 + rate, j + 1);
                             }
                             rate = derivative !== 0 ? rate - npv / derivative : rate + 0.01;
                         }
-                    } catch(e) { tirAnual = 0; } // fallback
+                    } catch(e) { tirAnual = 0; }
 
                     return { ...p, kit, potenciaTotal, geracaoAnual, economiaAnual, capex, lcoe, paybackAnos, roiAnual, tirAnual: Math.max(0, tirAnual) };
                 }).filter(Boolean);
                 
-                // DRE
-                const dre = [];
-                let receitaAnoAnterior = 38000000;
-                let cagsRate = 0.75; 
-                const totalCapexProjetos = simulationData.reduce((s,p) => s+p.capex, 0);
-                const avgVidaUtil = data.kits.length > 0 ? data.kits.reduce((sum, r) => sum + r.vidaUtil, 0) / data.kits.length : 25;
-                const depreciacaoAnual = avgVidaUtil > 0 ? totalCapexProjetos / avgVidaUtil : 0;
-                const totalCustosFixosAnuais = data.costs.fixosMensais.reduce((s,c)=> s + c.valor, 0) * 12;
+                // DRE comparativo antes/depois da consultoria (receita estável, ajuste na estrutura de custos)
+                const dreAntes = {
+                    receita: 85500.00,
+                    cpv: 49320.17,
+                    despesaFixa: 8000.00,
+                    despesaVariavel: 4275.00,
+                    CustoFixo: 3400.00,
+                    imposto: 5985.00,
+                    lucroLiquido: 14519.83,
+                };
 
-                for (let i = 1; i <= 12; i++) {
-                    const receita = i === 1 ? receitaAnoAnterior : receitaAnoAnterior * 1.10;
-                    if (i <= 3) cagsRate *= 0.97;
-                    
-                    const custosVariaveis = receita * cagsRate;
-                    const margemBruta = receita - custosVariaveis;
-                    const licencaManutencao = totalCapexProjetos * data.costs.indiretos.manutencaoPercentualAnual;
-                    const custosFixosTotal = totalCustosFixosAnuais + licencaManutencao + depreciacaoAnual;
-                    const ebit = margemBruta - custosFixosTotal;
-                    const imposto = ebit > 0 ? ebit * 0.25 : 0;
-                    const lucroLiquido = ebit - imposto;
+                const dreDepois = {
+                    receita: 85500.00,
+                    cpv: 38950.00,
+                    despesaFixa: 6400.00,
+                    despesaVariavel: 4275.00,
+                    CustoFixo: 2100.00,
+                    imposto: 8443.75,
+                    lucroLiquido: 25331.25,
+                };
 
-                    dre.push({ ano: i, receita, custosVariaveis, margemBruta, custosFixosTotal, ebit, imposto, lucroLiquido, });
-                    receitaAnoAnterior = receita;
-                }
-                const horizontalAnalysis = [];
-                for (let i = 1; i < dre.length; i++) {
-                    horizontalAnalysis.push({
-                        ano: dre[i].ano,
-                        receita: (dre[i].receita / dre[i-1].receita) - 1,
-                        cogs: (dre[i].custosVariaveis / dre[i-1].custosVariaveis) - 1,
-                        ebit: dre[i-1].ebit !== 0 ? (dre[i].ebit / dre[i-1].ebit) - 1 : 0,
-                    });
-                }
-                const verticalAnalysis = dre.map(d => ({
-                    ano: d.ano,
-                    cogsPercent: d.receita !== 0 ? d.custosVariaveis / d.receita : 0,
-                    ebitPercent: d.receita !== 0 ? d.ebit / d.receita : 0,
-                }));
-
-                return { simulationData, dre, horizontalAnalysis, verticalAnalysis };
+                return { simulationData, dreAntes, dreDepois };
             }, [data]);
             
             const globalKpis = {
@@ -575,7 +757,14 @@
                 dre: <DreTab calculations={calculations} />,
                 relatorios: <RelatoriosTab calculations={calculations} />,
             };
-            const tabNames = { simulacao: 'Simulação e Viabilidade', dre: 'DRE & Análises', relatorios: 'Relatórios', cadastros: 'Cadastros', ficha_tecnica: 'Ficha Técnica', custos: 'Classificação de Custos'};
+            const tabNames = {
+                simulacao: 'Simulação e Viabilidade',
+                dre: 'DRE & Análises',
+                relatorios: 'Relatórios',
+                cadastros: 'Cadastros',
+                ficha_tecnica: 'Ficha Técnica',
+                custos: 'Classificação de Custos'
+            };
 
             return (
                 <div className="min-h-screen bg-gray-50 text-gray-800 p-4 sm:p-6 lg:p-8 no-print">
@@ -594,16 +783,29 @@
                             ))}
                         </div>
 
-                        <div className="mb-6"><div className="border-b border-gray-200"><nav className="-mb-px flex flex-wrap gap-2 sm:gap-4" aria-label="Tabs">
-                            {Object.keys(tabNames).map(tabKey => (
-                                <button key={tabKey} onClick={() => setActiveTab(tabKey)}
-                                    className={`whitespace-nowrap py-3 px-4 border-b-2 font-medium text-sm rounded-t-lg transition-colors duration-200 ${ activeTab === tabKey ? 'border-green-600 text-green-700 bg-green-50' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }`}>
-                                    {tabNames[tabKey]}
-                                </button>
-                            ))}
-                        </nav></div></div>
+                        <div className="mb-6">
+                            <div className="border-b border-gray-200">
+                                <nav className="-mb-px flex flex-wrap gap-2 sm:gap-4" aria-label="Tabs">
+                                    {Object.keys(tabNames).map(tabKey => (
+                                        <button
+                                            key={tabKey}
+                                            onClick={() => setActiveTab(tabKey)}
+                                            className={`whitespace-nowrap py-3 px-4 border-b-2 font-medium text-sm rounded-t-lg transition-colors duration-200 ${
+                                                activeTab === tabKey
+                                                    ? 'border-green-600 text-green-700 bg-green-50'
+                                                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                                            }`}
+                                        >
+                                            {tabNames[tabKey]}
+                                        </button>
+                                    ))}
+                                </nav>
+                            </div>
+                        </div>
                         <main>{TABS[activeTab]}</main>
-                        <footer className="text-center mt-12 text-gray-500 text-sm"><p>&copy; {new Date().getFullYear()} Consultoria de Energia Solar. Todos os direitos reservados.</p></footer>
+                        <footer className="text-center mt-12 text-gray-500 text-sm">
+                            <p>&copy; {new Date().getFullYear()} Consultoria de Energia Solar. Todos os direitos reservados.</p>
+                        </footer>
                     </div>
                 </div>
             );
